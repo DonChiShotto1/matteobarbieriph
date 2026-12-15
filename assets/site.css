@@ -381,3 +381,31 @@ body:not(.home) #app{padding-top:calc(72px + env(safe-area-inset-top,0px))}
 @media(max-width:700px){.duo{grid-template-columns:1fr;gap:40px}.cover .tx{gap:15px}.cover .side a{margin-top:8px}.cover .side .artist{margin:0}}
 body.home:has(.top.clear) .fab{visibility:hidden;opacity:0;pointer-events:none}
 .cover .tx{padding-bottom:calc(clamp(32px,5vw,64px) + env(safe-area-inset-bottom,0px))}
+
+/* Live: fascia panoramica sulle sole righe desktop. */
+@media (min-width:821px) and (hover:hover) and (pointer:fine){
+  .rows a{isolation:isolate;overflow:hidden}
+  .rows a::after{content:"";position:absolute;inset:0;background:#101010;z-index:-2}
+  .rows a .th{display:block;position:absolute;left:var(--left,30%);width:38%;height:100%;top:0;object-fit:cover;object-position:center var(--cut,40%);z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 34%,#000 60%,transparent);transform:scale(1.055)}
+  .rows a::after,.rows a .th{pointer-events:none;clip-path:inset(50% 0);transition:clip-path .22s ease,transform .6s ease}
+  .rows a:is(:hover,:focus-visible)::after,.rows a:is(:hover,:focus-visible) .th{clip-path:inset(0);transform:scale(1);transition:clip-path .37s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1)}
+  .rows a .d{padding-right:14px}
+  .rows a .v,.rows a .d{transition:color .18s}
+  .rows a:is(:hover,:focus-visible) :is(.n,.v,.d){color:white;text-shadow:0 1px 5px #000b}
+  .rows a:is(:hover,:focus-visible) .n{transform:translateX(16px)}
+  .rows a[href$="muse/"]{--cut:29%}
+  .rows a[href$="interpol/"]{--cut:39%}
+  .rows a[href$="max-gazze/"]{--cut:58%}
+  .rows a[href$="pixies/"]{--cut:36%;--left:26%}
+  .rows a[href$="caparezza/"]{--cut:27%}
+  .rows a[href$="a-perfect-circle/"]{--cut:35%}
+  .rows a[href$="johnny-marr/"]{--cut:15%;--left:28%}
+  .rows a[href$="dropkick-murphys/"]{--cut:40%}
+  .rows a[href$="subsonica/"]{--cut:43%;--left:25%}
+  .rows a[href$="of-monsters-and-men/"]{--cut:22%}
+  .rows a[href$="marlene-kuntz/"]{--cut:18%;--left:34%}
+  .rows a[href$="vulfpeck/"]{--cut:32%}
+  @media (prefers-reduced-motion:reduce){
+    .rows a::after,.rows a .th,.rows a :is(.n,.d,.v){transition:none!important;transform:none!important}
+  }
+}

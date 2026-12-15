@@ -477,19 +477,6 @@ else{
     document.querySelectorAll(".ihead h2,.storie h2,.servizi h2,.vh").forEach(h=>up(h,{y:60}));
     gsap.from("#rows li",{y:40,opacity:0,stagger:.05,duration:.9,ease:"power3.out",scrollTrigger:{trigger:"#rows",start:"top 82%"}});
 
-    // anteprima che segue il cursore sui nomi dei live
-    if(matchMedia("(hover:hover) and (pointer:fine)").matches){
-      const fl=$("float"),fi=$("floatImg"),rows=[...document.querySelectorAll("#rows a")];let cur=-1,mx=0,my=0;
-      const xTo=gsap.quickTo(fl,"x",{duration:.55,ease:"power3"}),yTo=gsap.quickTo(fl,"y",{duration:.55,ease:"power3"});
-      const show=i=>{if(i===cur)return;cur=i;if(i<0){gsap.to(fl,{opacity:0,scale:.85,duration:.3,ease:"power2.in",overwrite:"auto"});return}
-        fi.src="f/"+S.filter(s=>!s.archivio&&s.kind==="live")[i].im[0][0]+".jpg";gsap.to(fl,{opacity:1,scale:1,duration:.45,ease:"power3.out",overwrite:"auto"})};
-      const pick=()=>{const t=document.elementFromPoint(mx,my);const a=t&&t.closest&&t.closest("#rows a");show(a?rows.indexOf(a):-1)};
-      addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;xTo(mx);yTo(my);pick()},{passive:true});
-      lenis&&lenis.on("scroll",pick);
-      ["mousedown","blur","mouseleave"].forEach(n=>(n==="mouseleave"?document.documentElement:window).addEventListener(n,()=>show(-1)));
-      document.addEventListener("visibilitychange",()=>show(-1));
-    }
-
     // storie bloccate che scorrono di lato
     const track=$("track"),dist=()=>Math.max(0,track.scrollWidth-innerWidth);
     gsap.to(track,{x:()=>-dist(),ease:"none",scrollTrigger:{trigger:".storie .pin",start:"top top",end:()=>"+="+dist(),pin:true,scrub:1,invalidateOnRefresh:true}});
