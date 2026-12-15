@@ -1,3 +1,13 @@
+User-agent: GPTBot
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /f/
+Disallow: /t/
+Disallow: /og.jpg
+
 User-agent: *
 Allow: /
+
 Sitemap: https://matteobarbieri.it/sitemap.xml
