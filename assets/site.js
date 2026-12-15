@@ -112,7 +112,17 @@ const L2=a=>T(a[0],a[1]);
 const F=(s,k)=>(LANG==="en"&&s[k+"En"])||s[k];
 const K=k=>L2(KINDS[k]);
 const $=id=>document.getElementById(id);
-const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a)){if(x==="class")e.className=y;else if(x.startsWith("on"))e.addEventListener(x.slice(2),y);else e.setAttribute(x,y)}k.forEach(c=>c!=null&&e.append(c));return e};
+// Conserva src e srcset nell’HTML statico. Al secondo rendering carica le sezioni vicine.
+const deferHome=!!document.querySelector("#app .cover") && "IntersectionObserver" in window;
+const el=(t,a={},...k)=>{const e=document.createElement(t);
+  // Impostare le priorità e le sorgenti responsive prima di src, anche a nodo scollegato.
+  if(t==="img"){
+    const {src,srcset,sizes,...attrs}=a;
+    if(deferHome&&a.loading==="lazy"&&a.class!=="th"){
+      a={...attrs,"data-photo":src,...(srcset?{"data-set":srcset,sizes}:{})};
+    }else a={...attrs,...(sizes?{sizes}:{}),...(srcset?{srcset}:{}),...(src?{src}:{})};
+  }
+  for(const[x,y]of Object.entries(a)){if(x==="class")e.className=y;else if(x.startsWith("on"))e.addEventListener(x.slice(2),y);else e.setAttribute(x,y)}k.forEach(c=>c!=null&&e.append(c));return e};
 const U=id=>id?"/"+id+"/":"/";
 const pad=n=>String(n).padStart(2,"0");
 const ext={target:"_blank",rel:"noopener"};
@@ -216,6 +226,10 @@ function waSend(f){const fd=new FormData(f);const g=k=>(fd.get(k)||"").toString(
 
 /* ---------- pagine ---------- */
 function home(){
+  const photo=(id,sizes)=>{
+    const w=id==="subsonica-03"?600:900;
+    return {loading:"lazy",decoding:"async",sizes,srcset:"t/"+id+".jpg "+w+"w, f/"+id+".jpg "+(2*w)+"w",src:"f/"+id+".jpg"};
+  };
   const v=el("div",{class:"home-v"});
   const live=S.filter(s=>!s.archivio&&s.kind==="live");
   v.append(
@@ -235,18 +249,18 @@ function home(){
     el("section",{class:"storie",id:"storie"},
       el("div",{class:"hd g"},el("h2",{},T("Le storie","Stories")),el("p",{},T("Scorri: cinque concerti raccontati per intero","Scroll: five shows told from start to finish"))),
       el("div",{class:"pin"},el("div",{class:"track g",id:"track"},...STORIES.map(([id,img])=>{const s=byId(id);const pub=s.pub&&s.pub.length?T(", per ",", for ")+s.pub[0][0]:"";
-        return el("a",{class:"story",href:U(id),draggable:"false"},el("div",{class:"ph"},el("img",{src:"f/"+img+".jpg",alt:F(s,"t")+", "+F(s,"p"),loading:"lazy"})),
+        return el("a",{class:"story",href:U(id),draggable:"false"},el("div",{class:"ph"},el("img",{...photo(img,"(max-width:820px) 100vw, min(76vw, 1156px)"),alt:F(s,"t")+", "+F(s,"p")})),
           el("div",{class:"cap"},el("h3",{},F(s,"t")),el("p",{},el("b",{},F(s,"p")),el("br"),F(s,"d")+pub)))})))),
     el("section",{class:"reveal","aria-label":REVEAL.c},
       el("div",{class:"stick"},el("a",{class:"frame",id:"frame",href:U(REVEAL.to),draggable:"false"},el("img",{src:"f/"+REVEAL.img+".jpg",alt:L2(REVEAL.alt),loading:"lazy"})),
         el("p",{class:"over",id:"over"},L2(REVEAL.t),el("small",{},REVEAL.c)))),
     el("section",{class:"commissioni g",id:"eventi"},
       el("div",{class:"ihead"},el("h2",{},T("Teatro ed eventi","Theatre and events")),el("a",{href:U("lavori")},T("Tutti i lavori ↗","All commissions ↗"))),
-      el("div",{class:"duo"},...["teatro-budrio","eventeria-dumbo"].map(id=>{const s=byId(id);return el("a",{href:U(id)},el("div",{},el("img",{src:"f/"+s.im[0][0]+".jpg",loading:"lazy",alt:""})),el("span",{},F(s,"t")+" ↗"),el("small",{},s.p))}))),
+      el("div",{class:"duo"},...["teatro-budrio","eventeria-dumbo"].map(id=>{const s=byId(id);return el("a",{href:U(id)},el("div",{},el("img",{...photo(s.im[0][0],"(max-width:700px) 94vw, 51vw"),alt:""})),el("span",{},F(s,"t")+" ↗"),el("small",{},s.p))}))),
     el("section",{class:"servizi g",id:"servizi"},el("h2",{},T("Cosa posso fare per te","What I can do for you")),
       el("div",{id:"svs"},...SVC.map((x,i)=>{const d=el("div",{class:"acc"});
         d.append(el("button",{type:"button","aria-controls":"sv"+i,"aria-expanded":String(!i),onclick:e=>{const target=e.currentTarget,expand=target.getAttribute("aria-expanded")!=="true";document.querySelectorAll(".acc>button").forEach(b=>{const on=b===target&&expand;b.setAttribute("aria-expanded",String(on));$(b.getAttribute("aria-controls")).toggleAttribute("inert",!on)});setTimeout(()=>window.ScrollTrigger&&ScrollTrigger.refresh(),750)}},el("h3",{},L2(x.t)),el("span",{class:"pl","aria-hidden":"true"},"+")),
-          el("div",{class:"body",id:"sv"+i,...(i?{inert:""}:{})},el("div",{class:"in"},el("div",{class:"grid"},el("img",{src:"f/"+x.img+".jpg",alt:L2(x.alt),loading:"lazy"}),
+          el("div",{class:"body",id:"sv"+i,...(i?{inert:""}:{})},el("div",{class:"in"},el("div",{class:"grid"},el("img",{...photo(x.img,"(max-width:820px) 94vw, 49vw"),alt:L2(x.alt)}),
             el("div",{},el("p",{},L2(x.p)),el("a",{class:"go",href:"#contatti","data-scroll":""},T("Chiedi disponibilità","Check availability")),el("a",{class:"go",href:U(x.lp)},T("Esempi","Examples")))))));return d}))),
     el("section",{class:"voci g","aria-label":T("Recensioni","Reviews")},el("h2",{class:"vh"},T("Dicono di me","What clients say")),
       el("div",{class:"q"},...REVIEWS.map(([q,n])=>el("figure",{},el("blockquote",{lang:"it"},q),el("figcaption",{},n+T(", 5 stelle su Google",", 5 stars on Google")))))));
@@ -440,6 +454,20 @@ function render(){
 }
 consentUI();
 render();
+if(deferHome){
+  const nearby=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      nearby.unobserve(target);
+      const img=target.matches("img")?target:target.querySelector("img.th");
+      img.loading="eager";
+      if(img.dataset.set)img.srcset=img.dataset.set;
+      if(img.dataset.photo)img.src=img.dataset.photo;
+    }
+  },{rootMargin:"550px 450px"});
+  document.querySelectorAll("img[data-photo],#rows a").forEach(e=>nearby.observe(e));
+}
+
 if(ck()?.v==="yes"){gaLoad();track("page_view",pv())}
 
 /* ---------- movimento ---------- */
@@ -454,32 +482,32 @@ function intro(){const pre=$("pre");
   try{sessionStorage.setItem("mb_intro","1")}catch(e){}
   if(!document.documentElement.classList.contains("intro"))return gsap.timeline();
   return gsap.timeline({onComplete:()=>document.documentElement.classList.remove("intro")})
-    .fromTo("#preBar",{scaleY:0},{scaleY:1,duration:.7,ease:"power3.inOut"})
-    .to(pre,{yPercent:-100,duration:.9,ease:"power4.inOut"},"+=.15");
+    .fromTo("#preBar",{scaleY:0},{scaleY:1,duration:.28,ease:"power3.inOut"})
+    .to(pre,{yPercent:-100,duration:.42,ease:"power4.inOut"});
 }
 if(!MOTION||!window.gsap||!window.ScrollTrigger){document.documentElement.classList.remove("intro")}
 else{
   gsap.registerPlugin(ScrollTrigger);
-  if(window.Lenis){lenis=new Lenis({lerp:.09});lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
-  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const t=document.querySelector(a.getAttribute("href"));if(t){e.preventDefault();openSheet&&!$("sheet").hidden&&openSheet(false);lenis?lenis.scrollTo(t,{duration:1.4}):t.scrollIntoView({behavior:"smooth"})}});
+  if(window.Lenis){lenis=new Lenis({lerp:.18});lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const t=document.querySelector(a.getAttribute("href"));if(t){e.preventDefault();openSheet&&!$("sheet").hidden&&openSheet(false);lenis?lenis.scrollTo(t,{offset:-top_.offsetHeight,duration:.7,easing:x=>1-(1-x)**3}):t.scrollIntoView({behavior:"smooth"})}});
   const up=(t,o={})=>gsap.from(t,Object.assign({y:50,opacity:0,duration:1.05,ease:"power4.out",scrollTrigger:{trigger:t,start:"top 88%"}},o));
 
   if(isHome){
     const tl=intro();
-    tl.from(".cover .ph img",{scale:1.18,duration:2.2,ease:"power3.out"},tl.duration()?"-=.6":0)
-      .from(".cover h1 .line>span",{yPercent:110,duration:1.1,stagger:.12,ease:"power4.out"},"<.3")
-      .from(".cover .side, #top",{opacity:0,y:16,duration:.8,stagger:.08,ease:"power2.out"},"<.5");
+    tl.from(".cover .ph img",{scale:1.18,duration:1.1,ease:"power3.out"},tl.duration()?"-=.32":0)
+      .from(".cover h1 .line>span",{yPercent:110,duration:.55,stagger:.06,ease:"power4.out"},"<.12")
+      .from(".cover .side, #top",{opacity:0,y:12,duration:.4,stagger:.04,ease:"power2.out"},"<.16");
     gsap.to(".cover .ph img",{yPercent:14,ease:"none",scrollTrigger:{trigger:".cover",start:"top top",end:"bottom top",scrub:true}});
     // frase che si accende parola per parola
     const stm=$("stm");stm.innerHTML=stm.textContent.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");
     gsap.fromTo("#stm .w",{color:"#706D68"},{color:"#121212",stagger:.05,ease:"none",scrollTrigger:{trigger:"#stm",start:"top 78%",end:"bottom 45%",scrub:true}});
     gsap.from(".statement .meta>*",{y:28,opacity:0,stagger:.09,duration:.9,ease:"power3.out",scrollTrigger:{trigger:".statement .meta",start:"top 88%"}});
     document.querySelectorAll(".ihead h2,.storie h2,.servizi h2,.vh").forEach(h=>up(h,{y:60}));
-    gsap.from("#rows li",{y:40,opacity:0,stagger:.05,duration:.9,ease:"power3.out",scrollTrigger:{trigger:"#rows",start:"top 82%"}});
+    gsap.from("#rows li",{y:22,opacity:0,stagger:.025,duration:.45,ease:"power3.out",scrollTrigger:{trigger:"#rows",start:"top 82%"}});
 
     // storie bloccate che scorrono di lato
     const track=$("track"),dist=()=>Math.max(0,track.scrollWidth-innerWidth);
-    gsap.to(track,{x:()=>-dist(),ease:"none",scrollTrigger:{trigger:".storie .pin",start:"top top",end:()=>"+="+dist(),pin:true,scrub:1,invalidateOnRefresh:true}});
+    gsap.to(track,{x:()=>-dist(),ease:"none",scrollTrigger:{trigger:".storie .pin",start:"top top",end:()=>"+="+dist(),pin:true,scrub:.45,invalidateOnRefresh:true}});
     gsap.utils.toArray(".story .ph img").forEach(img=>gsap.to(img,{xPercent:-12,ease:"none",scrollTrigger:{trigger:".storie .pin",start:"top top",end:()=>"+="+dist(),scrub:true}}));
 
     // foto che si apre fino a riempire lo schermo
